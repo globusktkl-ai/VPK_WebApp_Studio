@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VPK WebApp Studio &amp; Batch Publisher</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-elev: #111827;
+    --bg-card: #172033;
+    --bg-input: #0f172a;
+    --border: #273549;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-strong: #0284c7;
+    --accent: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --radius: 10px;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    --font-sans: "Segoe UI", "Noto Sans Malayalam", system-ui, -apple-system, sans-serif;
+    --font-mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+  }
+
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --bg-elev: #ffffff;
+    --bg-card: #ffffff;
+    --bg-input: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --primary: #0284c7;
+    --primary-strong: #0369a1;
+    --accent: #059669;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text); font-family: var(--font-sans);
+    font-size: 14px; line-height: 1.45;
+  }
+
+  .app-shell { display: grid; grid-template-columns: 248px 1fr; height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--bg-elev); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .brand-header {
+    padding: 16px 16px 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+    background: linear-gradient(135deg, #0284c7, #10b981);
+    color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 14px;
+  }
+  .brand-title { font-weight: 700; font-size: 14px; line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+  .nav-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-btn {
+    border: 1px solid transparent; background: transparent; color: var(--text);
+    text-align: left; padding: 9px 11px; border-radius: 8px; cursor: pointer;
+    display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 500;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .nav-btn:hover { background: rgba(56, 189, 248, 0.1); }
+  .nav-btn.active {
+    background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45);
+    color: var(--primary); font-weight: 700;
+  }
+  .nav-num {
+    width: 20px; height: 20px; border-radius: 5px; font-size: 11px;
+    background: var(--bg-input); border: 1px solid var(--border);
+    display: grid; place-items: center; color: var(--text-muted); flex-shrink: 0;
+  }
+
+  .sidebar-footer {
+    padding: 10px 12px; border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* Main Area */
+  .main-col { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
+  .topbar {
+    height: 54px; background: var(--bg-elev); border-bottom: 1px solid var(--border);
+    padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0;
+  }
+  .active-proj-pill {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+    background: var(--bg-input); border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px;
+    font-size: 12px;
+  }
+  .active-proj-pill strong { color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+  .content { flex: 1; overflow-y: auto; padding: 18px 22px 40px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* UI Components */
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  h2 { margin: 0 0 10px; font-size: 16px; }
+  h3 { margin: 0 0 8px; font-size: 14px; }
+  .subtitle { color: var(--text-muted); margin: 0 0 16px; font-size: 13px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1120px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 15px; box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 13px 15px;
+  }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+  .stat-value { font-size: 24px; font-weight: 800; margin-top: 4px; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--bg-input); color: var(--text);
+    padding: 7px 13px; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; transition: opacity 0.15s, border-color 0.15s;
+  }
+  .btn:hover { border-color: var(--primary); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--primary-strong); border-color: var(--primary); color: #fff; }
+  .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-warn { background: var(--warn); border-color: var(--warn); color: #0f172a; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--text-muted); }
+  input[type="text"], input[type="number"], input[type="color"], select, textarea {
+    width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 10px; font-family: inherit; font-size: 13px;
+  }
+  input[type="color"] { height: 36px; padding: 3px; cursor: pointer; }
+  textarea { font-family: var(--font-mono); font-size: 12px; resize: vertical; }
+  .input-with-btn { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    border: 1px solid var(--border); background: var(--bg-input);
+  }
+  .b-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+  .b-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
+  .b-danger { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(239, 68, 68, 0.4); }
+  .b-info { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); }
+
+  .alert {
+    padding: 10px 13px; border-radius: 8px; font-size: 13px; margin-bottom: 12px;
+    border: 1px solid var(--border); background: var(--bg-input);
+  }
+  .alert-warn { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.1); }
+  .alert-danger { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.1); }
+  .alert-ok { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.1); }
+
+  .table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { position: sticky; top: 0; background: var(--bg-elev); font-weight: 700; z-index: 1; }
+  tr:hover td { background: rgba(56, 189, 248, 0.05); }
+  code, pre { font-family: var(--font-mono); font-size: 12px; }
+
+  /* Diff table */
+  .diff-table td { font-family: var(--font-mono); font-size: 11.5px; white-space: pre-wrap; word-break: break-all; padding: 3px 6px; }
+  .diff-insert { background: rgba(16, 185, 129, 0.16); }
+  .diff-delete { background: rgba(239, 68, 68, 0.16); }
+  .diff-replace { background: rgba(245, 158, 11, 0.14); }
+
+  /* Preview iframe stage */
+  .preview-stage {
+    background: #020617; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; display: flex; justify-content: center; align-items: flex-start;
+    min-height: 560px; overflow: auto;
+  }
+  .preview-frame {
+    border: 2px solid var(--border); border-radius: 12px; background: #fff;
+    transition: width 0.2s, height 0.2s;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 18px; right: 20px; z-index: 9999;
+    padding: 11px 16px; border-radius: 9px; background: #0f172a; color: #f8fafc;
+    border: 1px solid var(--primary); box-shadow: var(--shadow);
+    display: none; max-width: 460px; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand-header">
+      <div class="brand-badge">VPK</div>
+      <div>
+        <div class="brand-title">VPK WebApp Studio</div>
+        <div class="brand-sub" data-i18n="app_sub">Batch Publisher • Portable</div>
+      </div>
+    </div>
+    <nav class="nav-list" id="navList"></nav>
+    <div class="sidebar-footer">
+      <span id="versionLabel">v1.0.0</span>
+      <span id="offlinePill" class="badge b-ok">Offline Safe</span>
+    </div>
+  </aside>
+
+  <!-- MAIN COLUMN -->
+  <div class="main-col">
+    <header class="topbar">
+      <div class="active-proj-pill">
+        <span data-i18n="active_project">Active Project:</span>
+        <strong id="activeProjName">—</strong>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" id="langToggleBtn" onclick="toggleLanguage()">മലയാളം / EN</button>
+        <button class="btn btn-sm" id="themeToggleBtn" onclick="toggleTheme()">Theme</button>
+        <button class="btn btn-sm btn-accent" onclick="quickBackup()" data-i18n="quick_backup">Backup Now</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 1. DASHBOARD -->
+      <section class="section active" id="sec-dashboard">
+        <h1 data-i18n="nav_dashboard">Dashboard</h1>
+        <p class="subtitle" data-i18n="dash_sub">Safe local workspace for modifying, verifying, and publishing AI-generated static web apps.</p>
+        <div id="wv2Banner"></div>
+        <div class="grid-4" id="dashStats">
+          <div class="stat-card"><div class="stat-label" data-i18n="stat_projects">Saved Projects</div><div class="stat-value" id="stProjects">0</div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="stat_files">Scanned Files</div><div class="stat-value" id="stFiles">—</div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="stat_backups">Verified Backups</div><div class="stat-value" id="stBackups">0</div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="stat_server">Preview Server</div><div class="stat-value" id="stServer">Stopped</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="card">
+            <h2 data-i18n="quick_actions">Quick Actions</h2>
+            <div class="row">
+              <button class="btn btn-primary" onclick="goTo('projects')" data-i18n="open_projects">Manage Projects</button>
+              <button class="btn" onclick="goTo('scanner'); runScan()" data-i18n="scan_now">Scan Repository</button>
+              <button class="btn" onclick="goTo('compare'); runComparison()" data-i18n="compare_now">Compare Old vs New</button>
+              <button class="btn" onclick="goTo('security'); runSecurityScan()" data-i18n="security_now">Inspect Secrets</button>
+              <button class="btn" onclick="goTo('publish'); loadPublishSummary()" data-i18n="publish_now">Publish Summary</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2 data-i18n="portable_env">Portable Environment</h2>
+            <div id="envDetails" style="font-size:12.5px; color:var(--text-muted);">Loading...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PROJECTS -->
+      <section class="section" id="sec-projects">
+        <h1 data-i18n="nav_projects">Projects</h1>
+        <p class="subtitle" data-i18n="proj_sub">Configure OLD PROJECT (existing repository) and NEW PROJECT (AI-generated updates). Profiles persist in VPK_Studio_Data.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h2 data-i18n="add_edit_proj">Add / Update Project Profile</h2>
+            <input type="hidden" id="editProjId">
+            <div class="field"><label data-i18n="proj_name">Project Name</label><input type="text" id="projName" placeholder="My Kerala Shop WebApp"></div>
+            <div class="field">
+              <label data-i18n="old_folder">OLD PROJECT Folder (Existing Repo)</label>
+              <div class="input-with-btn">
+                <input type="text" id="projOldPath" placeholder="C:\Projects\my-webapp">
+                <button class="btn" onclick="browseFolder('projOldPath')" data-i18n="browse">Browse</button>
+              </div>
+            </div>
+            <div class="field">
+              <label data-i18n="new_folder">NEW PROJECT Folder (AI Replacement / Optional)</label>
+              <div class="input-with-btn">
+                <input type="text" id="projNewPath" placeholder="C:\Downloads\ai-updated-webapp">
+                <button class="btn" onclick="browseFolder('projNewPath')" data-i18n="browse">Browse</button>
+              </div>
+            </div>
+            <div class="field"><label data-i18n="gh_subpath">GitHub Pages Subpath (Optional, e.g. /my-repo)</label><input type="text" id="projSubpath" placeholder="/my-repo"></div>
+            <div class="field"><label data-i18n="notes">Notes</label><input type="text" id="projNotes" placeholder="Production shop portal"></div>
+            <div class="row">
+              <button class="btn btn-primary" onclick="saveProjectForm()" data-i18n="save_profile">Save Profile</button>
+              <button class="btn" onclick="resetProjectForm()" data-i18n="clear">Clear</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2 data-i18n="saved_profiles">Saved Project Profiles</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Paths</th><th>Actions</th></tr></thead>
+                <tbody id="projectsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. REPOSITORY SCANNER -->
+      <section class="section" id="sec-scanner">
+        <h1 data-i18n="nav_scanner">Repository Scanner</h1>
+        <p class="subtitle" data-i18n="scan_sub">Read-only inventory of HTML, CSS, JS, JSON, images, fonts, PWA files, missing resources, and unused assets. Never deletes files.</p>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="runScan()" data-i18n="run_scan">Scan Active Project</button>
+          <input type="text" id="scanFilter" placeholder="Filter files..." style="max-width:260px;" oninput="renderScanTable()">
+        </div>
+        <div class="grid-4" id="scanKpis" style="margin-bottom:14px;"></div>
+        <div class="card">
+          <h2 data-i18n="inventory_files">Project Inventory</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Relative Path</th><th>Category</th><th>Size</th><th>SHA-256 (prefix)</th></tr></thead>
+              <tbody id="scanFilesBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h2 data-i18n="missing_res">Missing Resources</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Source</th><th>Reference</th><th>Issue</th></tr></thead>
+                <tbody id="scanMissingBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2 data-i18n="unused_res">Unused Resources</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>File</th><th>Category</th><th>Size</th></tr></thead>
+                <tbody id="scanUnusedBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. OLD VS NEW COMPARISON -->
+      <section class="section" id="sec-compare">
+        <h1 data-i18n="nav_compare">Old vs New Comparison</h1>
+        <p class="subtitle" data-i18n="cmp_sub">Compare 50+ files with auto-matching, rename detection, manual remapping, binary checks, and side-by-side diffs. Unmatched old files stay untouched.</p>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="runComparison()" data-i18n="run_compare">Compare Projects</button>
+          <select id="cmpStatusFilter" style="max-width:200px;" onchange="renderCompareTable()">
+            <option value="all">All Statuses</option>
+            <option value="modified">Modified</option>
+            <option value="new_file">New Files</option>
+            <option value="renamed">Renamed</option>
+            <option value="old_preserved">Old Preserved</option>
+            <option value="unchanged">Unchanged</option>
+          </select>
+        </div>
+        <div class="grid-4" id="cmpSummary" style="margin-bottom:14px;"></div>
+        <div class="card">
+          <h3>Manual Path Remapping (NEW → OLD)</h3>
+          <div class="row">
+            <input type="text" id="remapNew" placeholder="NEW relative path (e.g. pages/home_v2.html)" style="max-width:300px;">
+            <input type="text" id="remapOld" placeholder="OLD relative path (e.g. index.html)" style="max-width:300px;">
+            <button class="btn" onclick="addManualRemap()">Save Remap &amp; Re-Compare</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Target</th><th>Status</th><th>Match</th><th>Δ Lines / Size</th><th>Diff</th></tr></thead>
+              <tbody id="cmpTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" id="diffCard" style="display:none;">
+          <h2 id="diffTitle">Side-by-Side Comparison</h2>
+          <div class="table-wrap" style="max-height:420px;">
+            <table class="diff-table">
+              <thead><tr><th style="width:45px;">Old #</th><th>OLD Content</th><th style="width:45px;">New #</th><th>NEW Content</th></tr></thead>
+              <tbody id="diffBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SMART MERGE -->
+      <section class="section" id="sec-merge">
+        <h1 data-i18n="nav_merge">Smart Merge</h1>
+        <p class="subtitle" data-i18n="merge_sub">Source-preserving controlled merge. Never silently drops unknown functions, listeners, or backend configs. Review and approve each change individually.</p>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="generateMergePlan()" data-i18n="gen_merge">Generate Smart Merge Plan</button>
+          <button class="btn btn-accent" id="applyMergeBtn" onclick="applyApprovedMerge()" disabled data-i18n="apply_merge">Apply Approved Changes (With Auto-Backup)</button>
+        </div>
+        <div id="mergeSummaryBar" style="margin-bottom:12px;"></div>
+        <div id="mergeProposalsList"></div>
+      </section>
+
+      <!-- 6. DEPENDENCY PROTECTION -->
+      <section class="section" id="sec-deps">
+        <h1 data-i18n="nav_deps">Dependency Protection</h1>
+        <p class="subtitle" data-i18n="deps_sub">Project-wide dependency graph distinguishing definite broken paths from uncertain dynamic JS references.</p>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="runDependencyAnalysis()" data-i18n="analyze_deps">Analyze Dependencies</button>
+        </div>
+        <div class="grid-4" id="depsKpis" style="margin-bottom:14px;"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Definite Errors (Action Needed)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Source</th><th>Broken Reference</th><th>Type &amp; Reason</th></tr></thead>
+                <tbody id="depsDefiniteBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Uncertain Dynamic References (Manual Check)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Source</th><th>Expression</th><th>Note</th></tr></thead>
+                <tbody id="depsDynamicBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Dependency Graph Edges</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Source</th><th>→ Target</th><th>Kind</th></tr></thead>
+              <tbody id="depsEdgesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. LINK MANAGER -->
+      <section class="section" id="sec-links">
+        <h1 data-i18n="nav_links">Link Manager</h1>
+        <p class="subtitle" data-i18n="links_sub">User-controlled targeted repair of broken internal links. Creates a verified backup before modifying any file.</p>
+        <div class="card">
+          <div class="grid-3">
+            <div class="field"><label>Source File (Relative Path)</label><input type="text" id="repairSource" placeholder="index.html"></div>
+            <div class="field"><label>Broken Reference (Exact)</label><input type="text" id="repairOldRef" placeholder="assets/missing.png"></div>
+            <div class="field"><label>Corrected Reference</label><input type="text" id="repairNewRef" placeholder="assets/logo.png"></div>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" onclick="executeLinkRepair()">Backup &amp; Repair Link</button>
+            <button class="btn" onclick="goTo('deps'); runDependencyAnalysis()">Load Errors From Dependency Scan</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Quick-Pick Definite Broken Links</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Source</th><th>Broken Ref</th><th>Reason</th><th>Action</th></tr></thead>
+              <tbody id="linkRepairTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. BACKEND SECURITY INSPECTOR -->
+      <section class="section" id="sec-security">
+        <h1 data-i18n="nav_security">Backend Security Inspector</h1>
+        <p class="subtitle" data-i18n="sec_sub">100% offline detection of Supabase (legacy JWT &amp; modern sb_publishable_/sb_secret_), Firebase, Google Apps Script, and custom API keys. Secrets are always masked.</p>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="runSecurityScan()">Inspect Active Project</button>
+          <button class="btn" onclick="runSecurityCompare()">Compare Old vs New Backend Configs</button>
+        </div>
+        <div id="secBanner"></div>
+        <div class="card">
+          <h2>Detected Credentials &amp; Endpoints (Masked)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>File:Line</th><th>Provider</th><th>Kind</th><th>Classification</th><th>Masked Value</th><th>Guidance</th></tr></thead>
+              <tbody id="secTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" id="secCompareCard" style="display:none;">
+          <h2>Old vs New Backend Configuration Diff</h2>
+          <pre id="secCompareOut" style="white-space:pre-wrap;"></pre>
+        </div>
+      </section>
+
+      <!-- 9. BRANDING STUDIO -->
+      <section class="section" id="sec-branding">
+        <h1 data-i18n="nav_branding">Branding Studio</h1>
+        <p class="subtitle" data-i18n="brand_sub">Non-destructive CSS overrides, idempotent HTML injections, Pillow icon/favicon generator, and batch text replacement.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Logo, PNG Icons &amp; Favicon Generator</h2>
+            <div class="field">
+              <label>Source Logo Image</label>
+              <div class="input-with-btn">
+                <input type="text" id="brandLogoPath" placeholder="Select PNG/JPG logo...">
+                <button class="btn" onclick="browseImage('brandLogoPath')">Browse</button>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="generateBrandIconsUI()">Generate PNG Icons &amp; favicon.ico</button>
+            <div id="brandIconResult" style="margin-top:8px; font-size:12px; color:var(--text-muted);"></div>
+          </div>
+          <div class="card">
+            <h2>Batch Text Replacement (Literal, Non-Regex)</h2>
+            <div class="field"><label>Find Exact Text</label><input type="text" id="batchFind" placeholder="Old Business Name"></div>
+            <div class="field"><label>Replace With</label><input type="text" id="batchReplace" placeholder="New Business Name"></div>
+            <div class="row">
+              <button class="btn" onclick="runBatchReplace(true)">Dry-Run Preview</button>
+              <button class="btn btn-warn" onclick="runBatchReplace(false)">Backup &amp; Apply Replace</button>
+            </div>
+            <div id="batchReplaceResult" style="margin-top:8px; font-size:12px;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Non-Destructive Visual &amp; Widget Overrides</h2>
+          <div class="grid-4">
+            <div class="field"><label>Primary Color</label><input type="color" id="brPrimary" value="#0ea5e9"></div>
+            <div class="field"><label>Accent Color</label><input type="color" id="brAccent" value="#10b981"></div>
+            <div class="field"><label>Font Family (Optional)</label><input type="text" id="brFont" placeholder="'Inter', 'Noto Sans Malayalam'"></div>
+            <div class="field"><label>iPhone Safe-Area CSS</label><select id="brSafeArea"><option value="false">Disabled</option><option value="true">Enable viewport-fit=cover + safe-area</option></select></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Announcement Banner</label><input type="text" id="brBanner" placeholder="Festival offer active today!"></div>
+            <div class="field"><label>Header Brand Text</label><input type="text" id="brHeader" placeholder="VPK Digital Store"></div>
+            <div class="field"><label>Footer Brand Text</label><input type="text" id="brFooter" placeholder="© 2026 VPK Digital"></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>WhatsApp Floating Button (Digits)</label><input type="text" id="brWa" placeholder="919876543210"></div>
+            <div class="field"><label>Phone Floating Button</label><input type="text" id="brPhone" placeholder="+919876543210"></div>
+            <div class="field"><label>Optional Visual PIN (Digits Only)</label><input type="text" id="brPin" placeholder="Leave blank to disable"></div>
+          </div>
+          <div class="alert alert-warn">
+            <strong>Honest Security Note:</strong> A client-side PIN screen or copy restriction is ONLY a visual deterrent and does NOT encrypt or secure HTML, JavaScript, or backend data.
+          </div>
+          <button class="btn btn-primary" onclick="applyBrandingUI()">Backup &amp; Apply Non-Destructive Branding</button>
+        </div>
+      </section>
+
+      <!-- 10. PWA MANAGER -->
+      <section class="section" id="sec-pwa">
+        <h1 data-i18n="nav_pwa">PWA Manager</h1>
+        <p class="subtitle" data-i18n="pwa_sub">Inspect and manage manifest.json, sw.js, caching strategies, GitHub Pages paths, .nojekyll, and Netlify _redirects.</p>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="loadPwaStatus()">Inspect PWA Status</button>
+        </div>
+        <div id="pwaStatusBox" style="margin-bottom:12px;"></div>
+        <div class="card">
+          <div class="grid-3">
+            <div class="field"><label>App Name</label><input type="text" id="pwaName" placeholder="My WebApp"></div>
+            <div class="field"><label>Short Name</label><input type="text" id="pwaShortName" placeholder="WebApp"></div>
+            <div class="field"><label>GitHub Pages Base Path</label><input type="text" id="pwaBasePath" placeholder="/my-repo or leave blank"></div>
+            <div class="field"><label>Theme Color</label><input type="color" id="pwaTheme" value="#0f172a"></div>
+            <div class="field"><label>Cache Version</label><input type="text" id="pwaCacheVer" value="v1.0.1"></div>
+            <div class="field"><label>Caching Strategy</label>
+              <select id="pwaStrategy">
+                <option value="network-first">Network-First (Safe for dynamic updates)</option>
+                <option value="cache-first">Cache-First (Fastest offline assets)</option>
+                <option value="stale-while-revalidate">Stale-While-Revalidate</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-bottom:10px;">
+            <label><input type="checkbox" id="pwaNojekyll" checked> Ensure <code>.nojekyll</code> (GitHub Pages)</label>
+            <label><input type="checkbox" id="pwaNetlify"> Create Netlify <code>_redirects</code></label>
+            <label><input type="checkbox" id="pwaUpdateSw"> Generate/Update <code>sw.js</code></label>
+            <label><input type="checkbox" id="pwaApproveSw"> I compared the diff &amp; explicitly approve replacing existing <code>sw.js</code></label>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="previewSwDiff()">Preview Service Worker Diff</button>
+            <button class="btn btn-primary" onclick="applyPwaUI()">Backup &amp; Apply PWA Configuration</button>
+          </div>
+          <pre id="swDiffOut" style="display:none; margin-top:12px; padding:10px; background:var(--bg-input); border:1px solid var(--border); border-radius:8px; max-height:260px; overflow:auto;"></pre>
+        </div>
+      </section>
+
+      <!-- 11. MOBILE PREVIEW -->
+      <section class="section" id="sec-preview">
+        <h1 data-i18n="nav_preview">Mobile Preview &amp; Local Server</h1>
+        <p class="subtitle" data-i18n="prev_sub">Local HTTP server defaulting strictly to 127.0.0.1 with optional explicitly-authorized LAN QR preview.</p>
+        <div class="alert alert-warn">
+          <strong>Simulation Disclaimer:</strong> Desktop iPhone/Android frames resize the browser viewport for layout inspection ONLY. They are NOT a real iOS Safari or physical mobile device test.
+        </div>
+        <div class="card">
+          <div class="row">
+            <input type="number" id="srvPort" value="8765" style="max-width:110px;">
+            <button class="btn" onclick="checkServerPort()">Check Port</button>
+            <label><input type="checkbox" id="srvEnableLan"> Enable LAN Mode (0.0.0.0)</label>
+            <button class="btn btn-accent" onclick="startServerUI()">Start Server</button>
+            <button class="btn btn-danger" onclick="stopServerUI()">Stop Server</button>
+            <button class="btn" onclick="setViewport(1100, 620)">Desktop</button>
+            <button class="btn" onclick="setViewport(390, 740)">iPhone Viewport</button>
+            <button class="btn" onclick="setViewport(412, 760)">Android Viewport</button>
+          </div>
+          <div id="srvStatusLine" style="margin-top:10px; font-size:12.5px;"></div>
+          <div id="srvQrBox" style="margin-top:10px; display:none;" class="row">
+            <img id="srvQrImg" alt="LAN QR Code" style="width:140px; height:140px; border-radius:8px; background:#fff; padding:6px;">
+            <div>
+              <div class="alert alert-danger" style="margin-bottom:6px;">LAN Mode Active: Other devices on your Wi-Fi/LAN can access this project until stopped.</div>
+              <div>Exact LAN URL: <code id="srvLanUrlText"></code></div>
+            </div>
+          </div>
+        </div>
+        <div class="preview-stage">
+          <iframe id="previewFrame" class="preview-frame" style="width:1100px; height:620px;" src="about:blank"></iframe>
+        </div>
+      </section>
+
+      <!-- 12. BACKUP & RESTORE -->
+      <section class="section" id="sec-backups">
+        <h1 data-i18n="nav_backups">Backup &amp; Restore</h1>
+        <p class="subtitle" data-i18n="bkp_sub">Timestamped verified ZIP backups with SHA-256 manifests and one-click rollback.</p>
+        <div class="row" style="margin-bottom:12px;">
+          <input type="text" id="bkpLabel" placeholder="Backup label (e.g. before_redesign)" style="max-width:280px;">
+          <button class="btn btn-primary" onclick="createLabeledBackup()">Create Verified Backup</button>
+          <button class="btn" onclick="loadBackups()">Refresh History</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Backup ID</th><th>Label</th><th>Created (UTC)</th><th>Files</th><th>Size</th><th>Actions</th></tr></thead>
+              <tbody id="backupsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. GITHUB PUBLISHING -->
+      <section class="section" id="sec-publish">
+        <h1 data-i18n="nav_publish">GitHub Publishing &amp; Export</h1>
+        <p class="subtitle" data-i18n="pub_sub">Export complete deployable ZIPs, download single files, or commit/push via your local Git installation (zero plaintext tokens stored).</p>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="loadPublishSummary()">Generate Publish Summary</button>
+          <button class="btn btn-accent" onclick="exportProjectZipUI()">Export Complete Project ZIP</button>
+        </div>
+        <div id="publishSummaryBox" class="card">Click "Generate Publish Summary" to inspect project readiness and Git status.</div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Export Individual File</h2>
+            <div class="field"><label>Relative Project File Path</label><input type="text" id="singleExportRel" placeholder="index.html"></div>
+            <button class="btn" onclick="exportSingleFileUI()">Export Single File</button>
+          </div>
+          <div class="card">
+            <h2>Optional Local Git Commit &amp; Push</h2>
+            <div id="gitPreflightInfo" class="alert">Run Publish Summary to inspect Git branch &amp; uncommitted changes.</div>
+            <div class="field"><label>Commit Message</label><input type="text" id="gitCommitMsg" placeholder="Update web app via VPK WebApp Studio"></div>
+            <div class="row" style="margin-bottom:10px;">
+              <label><input type="checkbox" id="gitPushToggle"> Also push to remote origin (uses system Git credentials)</label>
+            </div>
+            <button class="btn btn-warn" onclick="runGitPublishUI()">Verify Backup &amp; Execute Git Operation</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14. SETTINGS -->
+      <section class="section" id="sec-settings">
+        <h1 data-i18n="nav_settings">Settings</h1>
+        <p class="subtitle" data-i18n="set_sub">Configure language, theme, portable VPK_Studio_Data folder, and WebView2 runtime diagnostics.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Application Preferences</h2>
+            <div class="field">
+              <label>Language / ഭാഷ</label>
+              <select id="setLang"><option value="en">English</option><option value="ml">മലയാളം (Malayalam)</option></select>
+            </div>
+            <div class="field">
+              <label>Theme / തീം</label>
+              <select id="setTheme"><option value="dark">Dark</option><option value="light">Light</option></select>
+            </div>
+            <div class="field">
+              <label>Portable Data Folder (VPK_Studio_Data)</label>
+              <div class="input-with-btn">
+                <input type="text" id="setDataDir">
+                <button class="btn" onclick="browseFolder('setDataDir')">Browse</button>
+              </div>
+            </div>
+            <div class="field"><label>Default Preview Port</label><input type="number" id="setPort" value="8765"></div>
+            <button class="btn btn-primary" onclick="saveSettingsUI()">Save Settings</button>
+          </div>
+          <div class="card">
+            <h2>WebView2 Runtime &amp; System Diagnostics</h2>
+            <pre id="sysDiagPre" style="white-space:pre-wrap; background:var(--bg-input); padding:10px; border-radius:8px; border:1px solid var(--border);"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const I18N = {
+  en: {
+    app_sub: "Batch Publisher • Portable",
+    active_project: "Active Project:",
+    quick_backup: "Backup Now",
+    nav_dashboard: "Dashboard",
+    nav_projects: "Projects",
+    nav_scanner: "Repository Scanner",
+    nav_compare: "Old vs New Comparison",
+    nav_merge: "Smart Merge",
+    nav_deps: "Dependency Protection",
+    nav_links: "Link Manager",
+    nav_security: "Backend Security Inspector",
+    nav_branding: "Branding Studio",
+    nav_pwa: "PWA Manager",
+    nav_preview: "Mobile Preview",
+    nav_backups: "Backup & Restore",
+    nav_publish: "GitHub Publishing",
+    nav_settings: "Settings",
+    dash_sub: "Safe local workspace for modifying, verifying, and publishing AI-generated static web apps.",
+    stat_projects: "Saved Projects",
+    stat_files: "Scanned Files",
+    stat_backups: "Verified Backups",
+    stat_server: "Preview Server",
+    quick_actions: "Quick Actions",
+    portable_env: "Portable Environment",
+    open_projects: "Manage Projects",
+    scan_now: "Scan Repository",
+    compare_now: "Compare Old vs New",
+    security_now: "Inspect Secrets",
+    publish_now: "Publish Summary",
+    browse: "Browse",
+    save_profile: "Save Profile",
+    clear: "Clear",
+    run_scan: "Scan Active Project",
+    run_compare: "Compare Projects",
+    gen_merge: "Generate Smart Merge Plan",
+    apply_merge: "Apply Approved Changes (With Auto-Backup)",
+    analyze_deps: "Analyze Dependencies",
+  },
+  ml: {
+    app_sub: "ബാച്ച് പബ്ലിഷർ • പോർട്ടബിൾ",
+    active_project: "സജീവ പ്രോജക്റ്റ്:",
+    quick_backup: "ബാക്കപ്പ് എടുക്കുക",
+    nav_dashboard: "ഡാഷ്ബോർഡ്",
+    nav_projects: "പ്രോജക്റ്റുകൾ",
+    nav_scanner: "റിപ്പോസിറ്ററി സ്കാനർ",
+    nav_compare: "പഴയതും പുതിയതും താരതമ്യം",
+    nav_merge: "സ്മാർട്ട് മെർജ്",
+    nav_deps: "ഡിപൻഡൻസി സംരക്ഷണം",
+    nav_links: "ലിങ്ക് മാനേജർ",
+    nav_security: "ബാക്കെൻഡ് സുരക്ഷാ പരിശോധന",
+    nav_branding: "ബ്രാൻഡിംഗ് സ്റ്റുഡിയോ",
+    nav_pwa: "PWA മാനേജർ",
+    nav_preview: "മൊബൈൽ പ്രിവ്യൂ",
+    nav_backups: "ബാക്കപ്പ് & റീസ്റ്റോർ",
+    nav_publish: "GitHub പബ്ലിഷിംഗ്",
+    nav_settings: "സെറ്റിംഗുകൾ",
+    dash_sub: "AI നിർമ്മിച്ച വെബ് ആപ്പുകൾ സുരക്ഷിതമായി മാറ്റാനും പരിശോധിക്കാനും പബ്ലിഷ് ചെയ്യാനുമുള്ള ഡെസ്ക്ടോപ്പ് സ്റ്റുഡിയോ.",
+    stat_projects: "സേവ് ചെയ്ത പ്രോജക്റ്റുകൾ",
+    stat_files: "സ്കാൻ ചെയ്ത ഫയലുകൾ",
+    stat_backups: "സുരക്ഷിത ബാക്കപ്പുകൾ",
+    stat_server: "പ്രിവ്യൂ സെർവർ",
+    quick_actions: "വേഗത്തിലുള്ള പ്രവർത്തനങ്ങൾ",
+    portable_env: "പോർട്ടബിൾ സിസ്റ്റം വിവരങ്ങൾ",
+    open_projects: "പ്രോജക്റ്റുകൾ കൈകാര്യം ചെയ്യുക",
+    scan_now: "റിപ്പോസിറ്ററി സ്കാൻ ചെയ്യുക",
+    compare_now: "താരതമ്യം ചെയ്യുക",
+    security_now: "സുരക്ഷാ പരിശോധന",
+    publish_now: "പബ്ലിഷ് സംഗ്രഹം",
+    browse: "തിരഞ്ഞെടുക്കുക",
+    save_profile: "സേവ് ചെയ്യുക",
+    clear: "മായ്ക്കുക",
+    run_scan: "പ്രോജക്റ്റ് സ്കാൻ ചെയ്യുക",
+    run_compare: "ഫയലുകൾ താരതമ്യം ചെയ്യുക",
+    gen_merge: "മെർജ് പ്ലാൻ തയ്യാറാക്കുക",
+    apply_merge: "അംഗീകരിച്ച മാറ്റങ്ങൾ സേവ് ചെയ്യുക",
+    analyze_deps: "ഡിപൻഡൻസികൾ പരിശോധിക്കുക",
+  }
+};
+
+const NAV_ITEMS = [
+  ["dashboard", "nav_dashboard"],
+  ["projects", "nav_projects"],
+  ["scanner", "nav_scanner"],
+  ["compare", "nav_compare"],
+  ["merge", "nav_merge"],
+  ["deps", "nav_deps"],
+  ["links", "nav_links"],
+  ["security", "nav_security"],
+  ["branding", "nav_branding"],
+  ["pwa", "nav_pwa"],
+  ["preview", "nav_preview"],
+  ["backups", "nav_backups"],
+  ["publish", "nav_publish"],
+  ["settings", "nav_settings"],
+];
+
+let state = {
+  lang: "en",
+  theme: "dark",
+  activeProject: null,
+  lastScan: null,
+  lastCompare: null,
+  lastMergePlan: null,
+  lastDeps: null,
+};
+
+function esc(str) {
+  return String(str ?? "").replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+}
+
+function toast(msg, isError = false) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.borderColor = isError ? "var(--danger)" : "var(--accent)";
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 4200);
+}
+
+async function apiCall(method, ...args) {
+  if (!window.pywebview || !window.pywebview.api || !window.pywebview.api[method]) {
+    toast("Desktop backend bridge not connected (open via VPK_WebApp_Studio_Portable.exe / app.py).", true);
+    return null;
+  }
+  const res = await window.pywebview.api[method](...args);
+  if (!res || !res.ok) {
+    toast((res && res.error) ? res.error : "Operation failed.", true);
+    return null;
+  }
+  return res.data;
+}
+
+function buildNav() {
+  const nav = document.getElementById("navList");
+  nav.innerHTML = NAV_ITEMS.map(([id, key], i) => `
+    <button class="nav-btn ${i===0?'active':''}" data-sec="${id}" onclick="goTo('${id}')">
+      <span class="nav-num">${i+1}</span>
+      <span data-i18n="${key}">${I18N[state.lang][key] || key}</span>
+    </button>
+  `).join("");
+}
+
+function applyTranslations() {
+  const dict = I18N[state.lang] || I18N.en;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (dict[k]) el.textContent = dict[k];
+  });
+}
+
+function goTo(secId) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  const sec = document.getElementById("sec-" + secId);
+  if (sec) sec.classList.add("active");
+  const btn = document.querySelector(`.nav-btn[data-sec="${secId}"]`);
+  if (btn) btn.classList.add("active");
+  if (secId === "backups") loadBackups();
+  if (secId === "pwa") loadPwaStatus();
+}
+
+async function toggleLanguage() {
+  state.lang = state.lang === "en" ? "ml" : "en";
+  document.getElementById("setLang").value = state.lang;
+  applyTranslations();
+  await apiCall("update_settings", { language: state.lang });
+}
+
+async function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("setTheme").value = state.theme;
+  await apiCall("update_settings", { theme: state.theme });
+}
+
+async function browseFolder(inputId) {
+  const folder = await apiCall("pick_folder", "Select Folder");
+  if (folder) document.getElementById(inputId).value = folder;
+}
+
+async function browseImage(inputId) {
+  const file = await apiCall("pick_image_file");
+  if (file) document.getElementById(inputId).value = file;
+}
+
+// ---- Bootstrap ----
+async function initStudio() {
+  buildNav();
+  const sys = await apiCall("get_system_status");
+  if (!sys) return;
+
+  state.lang = sys.settings.language || "en";
+  state.theme = sys.settings.theme || "dark";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("setLang").value = state.lang;
+  document.getElementById("setTheme").value = state.theme;
+  document.getElementById("setDataDir").value = sys.data_dir || "";
+  document.getElementById("setPort").value = sys.settings.default_port || 8765;
+  document.getElementById("srvPort").value = sys.settings.default_port || 8765;
+  document.getElementById("versionLabel").textContent = "v" + sys.version;
+  applyTranslations();
+
+  document.getElementById("envDetails").innerHTML = `
+    <div><strong>Portable Data:</strong> <code>${esc(sys.data_dir)}</code></div>
+    <div><strong>WebView2:</strong> ${esc(sys.webview2.message)}</div>
+    <div><strong>Git:</strong> ${sys.git.installed ? esc(sys.git.path) : "Not installed (ZIP export fully available)"}</div>
+    <div><strong>Mode:</strong> ${sys.frozen ? "Portable EXE" : "Python Source"}</div>
+  `;
+  document.getElementById("sysDiagPre").textContent = JSON.stringify(sys, null, 2);
+
+  if (sys.webview2 && sys.webview2.mode === "missing") {
+    document.getElementById("wv2Banner").innerHTML = `<div class="alert alert-danger">${esc(sys.webview2.guidance)}</div>`;
+  }
+
+  await refreshProjects();
+  await loadBackups();
+  renderServerStatus(sys.server);
+}
+
+// ---- Projects ----
+async function refreshProjects() {
+  const data = await apiCall("list_projects");
+  if (!data) return;
+  document.getElementById("stProjects").textContent = data.projects.length;
+  state.activeProject = data.projects.find(p => p.id === data.active_project_id) || null;
+  document.getElementById("activeProjName").textContent = state.activeProject ? state.activeProject.name : "None selected";
+
+  const tb = document.getElementById("projectsTableBody");
+  tb.innerHTML = data.projects.map(p => `
+    <tr>
+      <td><strong>${esc(p.name)}</strong> ${p.id === data.active_project_id ? '<span class="badge b-ok">Active</span>' : ''}</td>
+      <td>
+        <div><small>OLD:</small> <code>${esc(p.old_path)}</code></div>
+        ${p.new_path ? `<div><small>NEW:</small> <code>${esc(p.new_path)}</code></div>` : ''}
+        ${p.github_subpath ? `<div><small>Subpath:</small> <code>${esc(p.github_subpath)}</code></div>` : ''}
+      </td>
+      <td>
+        <div class="row">
+          <button class="btn btn-sm btn-primary" onclick="selectProject('${esc(p.id)}')">Activate</button>
+          <button class="btn btn-sm" onclick='editProject(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="removeProject('${esc(p.id)}')">Remove</button>
+        </div>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="3">No project profiles yet. Add your existing repository folder on the left.</td></tr>`;
+}
+
+function editProject(p) {
+  document.getElementById("editProjId").value = p.id;
+  document.getElementById("projName").value = p.name;
+  document.getElementById("projOldPath").value = p.old_path || "";
+  document.getElementById("projNewPath").value = p.new_path || "";
+  document.getElementById("projSubpath").value = p.github_subpath || "";
+  document.getElementById("projNotes").value = p.notes || "";
+}
+
+function resetProjectForm() {
+  ["editProjId","projName","projOldPath","projNewPath","projSubpath","projNotes"].forEach(id => document.getElementById(id).value = "");
+}
+
+async function saveProjectForm() {
+  const res = await apiCall(
+    "save_project",
+    document.getElementById("projName").value,
+    document.getElementById("projOldPath").value,
+    document.getElementById("projNewPath").value,
+    document.getElementById("projSubpath").value,
+    document.getElementById("projNotes").value,
+    document.getElementById("editProjId").value || null
+  );
+  if (res) {
+    toast("Project profile saved.");
+    resetProjectForm();
+    await refreshProjects();
+  }
+}
+
+async function selectProject(id) {
+  const res = await apiCall("set_active_project", id);
+  if (res) { toast("Activated: " + res.name); await refreshProjects(); await loadBackups(); }
+}
+
+async function removeProject(id) {
+  if (!confirm("Remove this project profile from VPK Studio? Your files on disk will NOT be deleted.")) return;
+  await apiCall("delete_project_profile", id);
+  await refreshProjects();
+}
+
+// ---- Scanner ----
+async function runScan() {
+  const data = await apiCall("scan_active_project");
+  if (!data) return;
+  state.lastScan = data;
+  document.getElementById("stFiles").textContent = data.total_files;
+  document.getElementById("scanKpis").innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Files</div><div class="stat-value">${data.total_files}</div></div>
+    <div class="stat-card"><div class="stat-label">Entry Point</div><div class="stat-value" style="font-size:15px;">${esc(data.entry_point || "None")}</div></div>
+    <div class="stat-card"><div class="stat-label">Missing Resources</div><div class="stat-value" style="color:${data.missing_resources.length?'var(--danger)':'var(--accent)'}">${data.missing_resources.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Unused Assets</div><div class="stat-value">${data.unused_resources.length}</div></div>
+  `;
+  renderScanTable();
+  document.getElementById("scanMissingBody").innerHTML = data.missing_resources.map(m =>
+    `<tr><td><code>${esc(m.source)}</code></td><td><code>${esc(m.reference)}</code></td><td><span class="badge b-danger">${esc(m.issue)}</span></td></tr>`
+  ).join("") || `<tr><td colspan="3">No missing resources detected.</td></tr>`;
+  document.getElementById("scanUnusedBody").innerHTML = data.unused_resources.map(u =>
+    `<tr><td><code>${esc(u.rel_path)}</code></td><td>${esc(u.category)}</td><td>${u.size_bytes} B</td></tr>`
+  ).join("") || `<tr><td colspan="3">No unused assets found.</td></tr>`;
+  toast("Repository scanned safely (read-only).");
+}
+
+function renderScanTable() {
+  if (!state.lastScan) return;
+  const q = (document.getElementById("scanFilter").value || "").toLowerCase();
+  const rows = state.lastScan.files.filter(f => !q || f.rel_path.toLowerCase().includes(q) || f.category.includes(q));
+  document.getElementById("scanFilesBody").innerHTML = rows.map(f => `
+    <tr>
+      <td><code>${esc(f.rel_path)}</code></td>
+      <td><span class="badge b-info">${esc(f.category)}</span></td>
+      <td>${f.size_bytes} B</td>
+      <td><code>${esc(f.sha256.slice(0,12))}</code></td>
+    </tr>
+  `).join("");
+}
+
+// ---- Comparison ----
+async function runComparison() {
+  const data = await apiCall("compare_active_projects");
+  if (!data) return;
+  state.lastCompare = data;
+  const s = data.summary;
+  document.getElementById("cmpSummary").innerHTML = `
+    <div class="stat-card"><div class="stat-label">Modified</div><div class="stat-value" style="color:var(--warn)">${s.modified}</div></div>
+    <div class="stat-card"><div class="stat-label">New Files</div><div class="stat-value" style="color:var(--primary)">${s.new_files}</div></div>
+    <div class="stat-card"><div class="stat-label">Renamed</div><div class="stat-value">${s.renamed}</div></div>
+    <div class="stat-card"><div class="stat-label">Old Preserved</div><div class="stat-value" style="color:var(--accent)">${s.old_preserved}</div></div>
+  `;
+  renderCompareTable();
+  toast(`Compared ${s.total_compared} files.`);
+}
+
+function renderCompareTable() {
+  if (!state.lastCompare) return;
+  const f = document.getElementById("cmpStatusFilter").value;
+  const entries = state.lastCompare.entries.filter(e => f === "all" || e.status === f || (f === "renamed" && e.status.startsWith("renamed")));
+  document.getElementById("cmpTableBody").innerHTML = entries.map(e => `
+    <tr>
+      <td><code>${esc(e.target_rel)}</code>${e.old_rel && e.new_rel && e.old_rel !== e.new_rel ? `<br><small>${esc(e.old_rel)} → ${esc(e.new_rel)}</small>` : ''}</td>
+      <td><span class="badge ${e.status==='modified'?'b-warn':e.status==='new_file'?'b-info':'b-ok'}">${esc(e.status)}</span></td>
+      <td>${esc(e.match_mode)}</td>
+      <td>${e.is_text ? `+${e.lines_added} / -${e.lines_removed}` : `${e.old_size}B → ${e.new_size}B`}</td>
+      <td><button class="btn btn-sm" onclick='openSideBySide(${JSON.stringify(e.old_rel)}, ${JSON.stringify(e.new_rel)})'>Inspect Diff</button></td>
+    </tr>
+  `).join("");
+}
+
+async function openSideBySide(oldRel, newRel) {
+  const diff = await apiCall("get_side_by_side_diff", oldRel, newRel);
+  if (!diff) return;
+  const card = document.getElementById("diffCard");
+  card.style.display = "block";
+  document.getElementById("diffTitle").textContent = `Diff: OLD/${oldRel || '(none)'} vs NEW/${newRel || '(none)'}`;
+  if (!diff.is_text) {
+    document.getElementById("diffBody").innerHTML = `<tr><td colspan="4">Binary asset — OLD: ${diff.old_size}B ${JSON.stringify(diff.old_dimensions || '')} | NEW: ${diff.new_size}B ${JSON.stringify(diff.new_dimensions || '')}</td></tr>`;
+    return;
+  }
+  document.getElementById("diffBody").innerHTML = diff.rows.map(r => `
+    <tr class="${r.type==='insert'?'diff-insert':r.type==='delete'?'diff-delete':r.type==='replace'?'diff-replace':''}">
+      <td>${r.old_line ?? ''}</td><td>${esc(r.old_text)}</td><td>${r.new_line ?? ''}</td><td>${esc(r.new_text)}</td>
+    </tr>
+  `).join("");
+}
+
+async function addManualRemap() {
+  if (!state.activeProject) return toast("Select a project first.", true);
+  const n = document.getElementById("remapNew").value.trim();
+  const o = document.getElementById("remapOld").value.trim();
+  if (!n || !o) return toast("Enter both NEW and OLD relative paths.", true);
+  const remaps = Object.assign({}, state.activeProject.manual_remaps || {});
+  remaps[n] = o;
+  await apiCall("save_manual_remaps", state.activeProject.id, remaps);
+  await refreshProjects();
+  await runComparison();
+}
+
+// ---- Smart Merge ----
+async function generateMergePlan() {
+  const plan = await apiCall("generate_merge_plan");
+  if (!plan) return;
+  state.lastMergePlan = plan;
+  document.getElementById("applyMergeBtn").disabled = false;
+  document.getElementById("mergeSummaryBar").innerHTML = `
+    <div class="alert alert-ok">
+      Session <code>${esc(plan.session_id)}</code>: <strong>${plan.summary.total_proposals}</strong> proposals
+      (Critical: ${plan.summary.critical}, High: ${plan.summary.high}, Medium: ${plan.summary.medium}, Low: ${plan.summary.low}).
+    </div>
+  `;
+  renderMergeProposals();
+}
+
+function renderMergeProposals() {
+  const plan = state.lastMergePlan;
+  if (!plan) return;
+  const host = document.getElementById("mergeProposalsList");
+  host.innerHTML = plan.proposals.map(p => {
+    const riskCls = p.risk_level === "critical" || p.risk_level === "high" ? "b-danger" : p.risk_level === "medium" ? "b-warn" : "b-ok";
+    const statusCls = p.approval_status === "approved" ? "b-ok" : p.approval_status === "rejected" ? "b-danger" : "b-info";
+    return `
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <div>
+            <strong><code>${esc(p.target_rel)}</code></strong>
+            <span class="badge">${esc(p.change_type)}</span>
+            <span class="badge ${riskCls}">Risk: ${esc(p.risk_level)}</span>
+            <span class="badge ${statusCls}" id="st-${esc(p.proposal_id)}">Status: ${esc(p.approval_status)}</span>
+          </div>
+          <div class="row">
+            ${p.blocked_reason ? `<span class="badge b-danger">BLOCKED</span>` : `
+              <button class="btn btn-sm btn-accent" onclick="setProposalStatus('${esc(p.proposal_id)}','approved')">Approve</button>
+              <button class="btn btn-sm" onclick="setProposalStatus('${esc(p.proposal_id)}','keep_old')">Keep Old</button>
+              <button class="btn btn-sm btn-danger" onclick="setProposalStatus('${esc(p.proposal_id)}','rejected')">Reject</button>
+            `}
+          </div>
+        </div>
+        <div style="font-size:12.5px; margin-bottom:6px;"><strong>Reason:</strong> ${esc(p.reason)}</div>
+        <div style="font-size:12.5px; margin-bottom:6px;"><strong>Impact:</strong> ${esc(p.impact)}</div>
+        ${(p.protection_notes || []).map(n => `<div class="alert alert-warn" style="margin:6px 0;">${esc(n)}</div>`).join("")}
+        ${p.is_text && p.change_type !== "keep_old_unmatched" ? `
+          <details style="margin-top:8px;">
+            <summary style="cursor:pointer; color:var(--primary); font-weight:600;">Inspect Old / New / Proposed Final Content</summary>
+            <div class="grid-3" style="margin-top:8px;">
+              <div><label>OLD</label><textarea rows="8" readonly>${esc(p.old_content)}</textarea></div>
+              <div><label>NEW</label><textarea rows="8" readonly>${esc(p.new_content)}</textarea></div>
+              <div><label>Proposed Final (Editable)</label><textarea rows="8" id="final-${esc(p.proposal_id)}">${esc(p.proposed_final_content)}</textarea></div>
+            </div>
+          </details>
+        ` : ''}
+      </div>
+    `;
+  }).join("") || `<div class="card">No differences found between OLD and NEW projects.</div>`;
+}
+
+async function setProposalStatus(propId, status) {
+  const ed = document.getElementById("final-" + propId);
+  const customContent = ed ? ed.value : null;
+  const updated = await apiCall("update_merge_proposal", state.lastMergePlan.session_id, propId, status, customContent, false);
+  if (updated) {
+    const badge = document.getElementById("st-" + propId);
+    if (badge) badge.textContent = "Status: " + updated.approval_status;
+    toast(`Proposal updated: ${status}`);
+  }
+}
+
+async function applyApprovedMerge() {
+  if (!state.lastMergePlan) return;
+  if (!confirm("Create a verified ZIP backup first and apply ONLY approved merge proposals to your OLD PROJECT folder?")) return;
+  const res = await apiCall("apply_merge_plan", state.lastMergePlan.session_id, true);
+  if (res) {
+    toast(`Applied ${res.applied_count} file(s). Backup verified.`);
+    await loadBackups();
+  }
+}
+
+// ---- Dependencies & Link Repair ----
+async function runDependencyAnalysis() {
+  const data = await apiCall("analyze_dependencies");
+  if (!data) return;
+  state.lastDeps = data;
+  const s = data.summary;
+  document.getElementById("depsKpis").innerHTML = `
+    <div class="stat-card"><div class="stat-label">Graph Nodes</div><div class="stat-value">${s.total_nodes}</div></div>
+    <div class="stat-card"><div class="stat-label">Valid Edges</div><div class="stat-value" style="color:var(--accent)">${s.total_edges}</div></div>
+    <div class="stat-card"><div class="stat-label">Definite Errors</div><div class="stat-value" style="color:${s.definite_error_count?'var(--danger)':'var(--accent)'}">${s.definite_error_count}</div></div>
+    <div class="stat-card"><div class="stat-label">Uncertain Dynamic</div><div class="stat-value" style="color:var(--warn)">${s.uncertain_dynamic_count}</div></div>
+  `;
+  document.getElementById("depsDefiniteBody").innerHTML = data.definite_errors.map(e => `
+    <tr><td><code>${esc(e.source)}</code></td><td><code>${esc(e.raw_ref)}</code></td><td><span class="badge b-danger">${esc(e.error_type)}</span> ${esc(e.reason)}</td></tr>
+  `).join("") || `<tr><td colspan="3">Zero definite broken links found.</td></tr>`;
+
+  document.getElementById("depsDynamicBody").innerHTML = data.uncertain_dynamic_references.map(d => `
+    <tr><td><code>${esc(d.source)}</code></td><td><code>${esc(d.expression)}</code></td><td>${esc(d.reason)}</td></tr>
+  `).join("") || `<tr><td colspan="3">No uncertain dynamic references detected.</td></tr>`;
+
+  document.getElementById("depsEdgesBody").innerHTML = data.edges.slice(0, 300).map(e => `
+    <tr><td><code>${esc(e.source)}</code></td><td><code>${esc(e.target)}</code></td><td><span class="badge b-info">${esc(e.kind)}</span></td></tr>
+  `).join("");
+
+  document.getElementById("linkRepairTableBody").innerHTML = data.definite_errors.map(e => `
+    <tr>
+      <td><code>${esc(e.source)}</code></td>
+      <td><code>${esc(e.raw_ref)}</code></td>
+      <td>${esc(e.reason)}</td>
+      <td><button class="btn btn-sm btn-primary" onclick='prefillRepair(${JSON.stringify(e.source)}, ${JSON.stringify(e.raw_ref)}, ${JSON.stringify(e.resolved_target || "")})'>Repair</button></td>
+    </tr>
+  `).join("") || `<tr><td colspan="4">No broken links to repair.</td></tr>`;
+}
+
+function prefillRepair(src, oldRef, suggested) {
+  goTo("links");
+  document.getElementById("repairSource").value = src;
+  document.getElementById("repairOldRef").value = oldRef;
+  document.getElementById("repairNewRef").value = suggested || "";
+}
+
+async function executeLinkRepair() {
+  const src = document.getElementById("repairSource").value.trim();
+  const oldRef = document.getElementById("repairOldRef").value.trim();
+  const newRef = document.getElementById("repairNewRef").value.trim();
+  if (!src || !oldRef || !newRef) return toast("Fill all three link repair fields.", true);
+  if (!confirm(`Backup project and replace "${oldRef}" → "${newRef}" inside ${src}?`)) return;
+  const res = await apiCall("repair_broken_link", src, oldRef, newRef, true);
+  if (res) {
+    toast(res.changed ? `Repaired ${res.replacements} occurrence(s) safely.` : res.message, !res.changed);
+    await runDependencyAnalysis();
+  }
+}
+
+// ---- Security Inspector ----
+async function runSecurityScan() {
+  const data = await apiCall("inspect_security");
+  if (!data) return;
+  document.getElementById("secBanner").innerHTML = data.has_blocking_secrets
+    ? `<div class="alert alert-danger"><strong>BLOCKED:</strong> ${data.summary.critical_secrets} privileged secret credential(s) found in client-side files! Remove and rotate before publishing.</div>`
+    : `<div class="alert alert-ok">Offline scan complete: 0 privileged secrets leaked. Detected ${data.summary.public_keys} public key(s) and ${data.summary.endpoints} endpoint(s).</div>`;
+  document.getElementById("secTableBody").innerHTML = data.findings.map(f => `
+    <tr>
+      <td><code>${esc(f.file)}:${f.line}</code></td>
+      <td><strong>${esc(f.provider)}</strong></td>
+      <td>${esc(f.kind)}</td>
+      <td><span class="badge ${f.classification==='privileged_secret'?'b-danger':'b-ok'}">${esc(f.classification)}</span></td>
+      <td><code>${esc(f.masked_value)}</code></td>
+      <td>${esc(f.recommendation)}</td>
+    </tr>
+  `).join("") || `<tr><td colspan="6">No backend keys or API endpoints detected.</td></tr>`;
+}
+
+async function runSecurityCompare() {
+  const data = await apiCall("compare_security_configs");
+  if (!data) return;
+  document.getElementById("secCompareCard").style.display = "block";
+  document.getElementById("secCompareOut").textContent = JSON.stringify(data, null, 2);
+}
+
+// ---- Branding Studio ----
+async function generateBrandIconsUI() {
+  const logo = document.getElementById("brandLogoPath").value.trim();
+  if (!logo) return toast("Select a logo image first.", true);
+  const res = await apiCall("generate_icons_from_logo", logo);
+  if (res) {
+    document.getElementById("brandIconResult").textContent = "Generated: " + res.generated.join(", ");
+    toast("Icons and favicon.ico generated!");
+  }
+}
+
+async function applyBrandingUI() {
+  if (!confirm("Create a verified backup and apply non-destructive branding overrides across HTML pages?")) return;
+  const opts = {
+    primary_color: document.getElementById("brPrimary").value,
+    accent_color: document.getElementById("brAccent").value,
+    font_family: document.getElementById("brFont").value,
+    iphone_safe_area: document.getElementById("brSafeArea").value === "true",
+    announcement_banner: document.getElementById("brBanner").value,
+    header_branding: document.getElementById("brHeader").value,
+    footer_branding: document.getElementById("brFooter").value,
+    whatsapp_number: document.getElementById("brWa").value,
+    phone_number: document.getElementById("brPhone").value,
+    visual_pin: document.getElementById("brPin").value,
+  };
+  const res = await apiCall("apply_branding", opts, null, true);
+  if (res) toast(`Branding updated cleanly on ${res.modified_pages.length} page(s).`);
+}
+
+async function runBatchReplace(dryRun) {
+  const find = document.getElementById("batchFind").value;
+  const rep = document.getElementById("batchReplace").value;
+  if (!dryRun && !confirm(`Create a verified backup and replace all literal occurrences of "${find}" with "${rep}"?`)) return;
+  const res = await apiCall("batch_text_replace", find, rep, dryRun, !dryRun);
+  if (res) {
+    document.getElementById("batchReplaceResult").innerHTML =
+      `${dryRun ? '<strong>Preview:</strong>' : '<strong>Applied:</strong>'} ${res.total_occurrences} occurrence(s) across ${res.matched_files} file(s).`;
+    toast(dryRun ? "Dry-run preview complete." : "Batch text replacement applied with backup.");
+  }
+}
+
+// ---- PWA Manager ----
+async function loadPwaStatus() {
+  const data = await apiCall("inspect_pwa_status");
+  if (!data) return;
+  if (data.manifest_data) {
+    document.getElementById("pwaName").value = data.manifest_data.name || "";
+    document.getElementById("pwaShortName").value = data.manifest_data.short_name || "";
+    if (data.manifest_data.theme_color) document.getElementById("pwaTheme").value = data.manifest_data.theme_color;
+  }
+  document.getElementById("pwaStatusBox").innerHTML = `
+    <div class="alert alert-ok">
+      Manifest: <strong>${data.has_manifest ? esc(data.manifest_path) : "Not found"}</strong> |
+      Service Worker: <strong>${data.has_service_worker ? esc(data.service_worker_path) : "Not found"}</strong> |
+      .nojekyll: <strong>${data.has_nojekyll ? "Present" : "Missing"}</strong> |
+      Netlify _redirects: <strong>${data.has_netlify_redirects ? "Present" : "None"}</strong>
+    </div>
+  `;
+}
+
+async function previewSwDiff() {
+  const res = await apiCall(
+    "preview_sw_update",
+    document.getElementById("pwaCacheVer").value,
+    document.getElementById("pwaStrategy").value,
+    document.getElementById("pwaBasePath").value
+  );
+  if (!res) return;
+  const pre = document.getElementById("swDiffOut");
+  pre.style.display = "block";
+  pre.textContent = res.unified_diff || res.proposed_source;
+}
+
+async function applyPwaUI() {
+  if (!confirm("Create a verified backup and apply PWA/hosting configuration?")) return;
+  const cfg = {
+    app_name: document.getElementById("pwaName").value,
+    short_name: document.getElementById("pwaShortName").value,
+    github_subpath: document.getElementById("pwaBasePath").value,
+    theme_color: document.getElementById("pwaTheme").value,
+    cache_version: document.getElementById("pwaCacheVer").value,
+    caching_strategy: document.getElementById("pwaStrategy").value,
+    ensure_nojekyll: document.getElementById("pwaNojekyll").checked,
+    create_netlify_redirects: document.getElementById("pwaNetlify").checked,
+    update_service_worker: document.getElementById("pwaUpdateSw").checked,
+  };
+  const approveSw = document.getElementById("pwaApproveSw").checked;
+  const res = await apiCall("apply_pwa", cfg, approveSw, true);
+  if (res) { toast("Updated PWA files: " + res.written_files.join(", ")); await loadPwaStatus(); }
+}
+
+// ---- Local Preview Server ----
+async function checkServerPort() {
+  const p = parseInt(document.getElementById("srvPort").value || "8765", 10);
+  const res = await apiCall("check_port", p);
+  if (res) toast(`Port ${res.port} is ${res.available ? "AVAILABLE" : "IN USE"}.`, !res.available);
+}
+
+async function startServerUI() {
+  const port = parseInt(document.getElementById("srvPort").value || "8765", 10);
+  const lan = document.getElementById("srvEnableLan").checked;
+  let lanPerm = false;
+  if (lan) {
+    lanPerm = confirm(
+      "SECURITY WARNING:\nEnabling LAN mode allows ANY device on your local Wi-Fi/network to access this project folder until you stop the server.\n\nDo you explicitly authorize LAN access?"
+    );
+    if (!lanPerm) return;
+  }
+  const st = await apiCall("start_preview_server", port, lan, lanPerm);
+  if (st) { renderServerStatus(st); toast("Local preview server started."); }
+}
+
+async function stopServerUI() {
+  const st = await apiCall("stop_preview_server");
+  if (st) { renderServerStatus(st); toast("Preview server stopped."); }
+}
+
+function renderServerStatus(st) {
+  if (!st) return;
+  document.getElementById("stServer").textContent = st.running ? `:${st.port}` : "Stopped";
+  const line = document.getElementById("srvStatusLine");
+  const qrBox = document.getElementById("srvQrBox");
+  const frame = document.getElementById("previewFrame");
+
+  if (st.running) {
+    line.innerHTML = `<span class="badge b-ok">Running</span> Local URL: <code>${esc(st.local_url)}</code> (Bind: ${esc(st.bind_host)})`;
+    frame.src = st.local_url;
+    if (st.lan_enabled && st.lan_url) {
+      qrBox.style.display = "flex";
+      document.getElementById("srvLanUrlText").textContent = st.lan_url;
+      document.getElementById("srvQrImg").src = st.qr_data_uri || "";
+    } else {
+      qrBox.style.display = "none";
+    }
+  } else {
+    line.innerHTML = `<span class="badge">Stopped</span> Server is currently stopped.`;
+    qrBox.style.display = "none";
+    frame.src = "about:blank";
+  }
+}
+
+function setViewport(w, h) {
+  const frame = document.getElementById("previewFrame");
+  frame.style.width = w + "px";
+  frame.style.height = h + "px";
+}
+
+// ---- Backups ----
+async function quickBackup() {
+  const res = await apiCall("create_backup", "quick_manual");
+  if (res) { toast("Verified backup created: " + res.backup_id); await loadBackups(); }
+}
+
+async function createLabeledBackup() {
+  const lbl = document.getElementById("bkpLabel").value.trim() || "manual";
+  const res = await apiCall("create_backup", lbl);
+  if (res) { toast("Verified backup created: " + res.backup_id); await loadBackups(); }
+}
+
+async function loadBackups() {
+  const list = await apiCall("list_backups");
+  if (!list) return;
+  document.getElementById("stBackups").textContent = list.length;
+  document.getElementById("backupsTableBody").innerHTML = list.map(b => `
+    <tr>
+      <td><code>${esc(b.backup_id)}</code></td>
+      <td>${esc(b.label)}</td>
+      <td>${esc(b.created_at)}</td>
+      <td>${b.file_count}</td>
+      <td>${(b.zip_size_bytes/1024).toFixed(1)} KB</td>
+      <td>
+        <div class="row">
+          <button class="btn btn-sm btn-warn" onclick="restoreBackupUI('${esc(b.backup_id)}', false)">Restore</button>
+          <button class="btn btn-sm btn-danger" onclick="restoreBackupUI('${esc(b.backup_id)}', true)">Full Rollback</button>
+          <button class="btn btn-sm" onclick="exportBackupUI('${esc(b.backup_id)}')">Export ZIP</button>
+        </div>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="6">No backups recorded yet.</td></tr>`;
+}
+
+async function restoreBackupUI(backupId, fullRollback) {
+  const msg = fullRollback
+    ? "FULL ROLLBACK will snapshot your current folder first, restore all backed-up files, and remove extra files added since that backup. Continue?"
+    : "Restore backed-up files (a safety snapshot of current state will be created first)?";
+  if (!confirm(msg)) return;
+  const res = await apiCall("restore_backup", backupId, fullRollback, true);
+  if (res) { toast(`Restored ${res.restored_count} files safely.`); await loadBackups(); }
+}
+
+async function exportBackupUI(backupId) {
+  const dest = await apiCall("pick_save_zip", backupId + ".zip");
+  if (!dest) return;
+  const res = await apiCall("export_backup", backupId, dest);
+  if (res) toast("Backup ZIP exported to: " + res.destination);
+}
+
+// ---- Publishing & Git ----
+async function loadPublishSummary() {
+  const s = await apiCall("get_publish_summary");
+  if (!s) return;
+  document.getElementById("publishSummaryBox").innerHTML = `
+    <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+      <strong>Publish Readiness:</strong>
+      <span class="badge ${s.publish_ready?'b-ok':'b-danger'}">${s.publish_ready ? "READY TO PUBLISH" : "BLOCKED (FIX SECRETS)"}</span>
+    </div>
+    <div>Files: <strong>${s.inventory.total_files}</strong> | Entry: <code>${esc(s.inventory.entry_point || "none")}</code> | Definite Link Errors: <strong>${s.dependencies.definite_error_count}</strong> | Critical Secrets: <strong>${s.security.critical_secrets}</strong></div>
+    ${s.warnings.map(w => `<div class="alert alert-warn" style="margin-top:8px;">${esc(w)}</div>`).join("")}
+  `;
+  const g = s.git;
+  document.getElementById("gitPreflightInfo").innerHTML = g.is_git_repo
+    ? `<strong>Branch:</strong> <code>${esc(g.current_branch)}</code> | <strong>Remote:</strong> <code>${esc(g.remote_origin || "none")}</code> | <strong>Uncommitted changes:</strong> ${g.change_count}`
+    : esc(g.message || "Not a local Git repository.");
+}
+
+async function exportProjectZipUI() {
+  const dest = await apiCall("pick_save_zip", "vpk_project_release.zip");
+  if (!dest) return;
+  const res = await apiCall("export_project_zip", dest);
+  if (res) toast(`Exported ${res.file_count} files to verified ZIP.`);
+}
+
+async function exportSingleFileUI() {
+  const rel = document.getElementById("singleExportRel").value.trim();
+  if (!rel) return toast("Enter relative file path.", true);
+  const dest = await apiCall("pick_save_file", rel.split("/").pop());
+  if (!dest) return;
+  const res = await apiCall("export_single_file", rel, dest);
+  if (res) toast("Exported file to: " + res.destination);
+}
+
+async function runGitPublishUI() {
+  const msg = document.getElementById("gitCommitMsg").value.trim();
+  const push = document.getElementById("gitPushToggle").checked;
+  if (!msg) return toast("Enter a commit message.", true);
+  const pre = await apiCall("git_preflight");
+  if (!pre || !pre.is_git_repo) return toast(pre ? pre.message : "Not a Git repo.", true);
+  const confirmed = confirm(
+    `Confirm Git Operation:\nBranch: ${pre.current_branch}\nChanged files: ${pre.change_count}\nPush to remote: ${push ? "YES" : "NO"}\n\nA verified ZIP backup will be created automatically before committing. Proceed?`
+  );
+  if (!confirmed) return;
+  const res = await apiCall("git_publish", msg, push, true);
+  if (res) {
+    toast(res.committed ? `Committed on ${res.branch}${res.pushed ? " & pushed!" : "."}` : res.message);
+    await loadPublishSummary();
+  }
+}
+
+// ---- Settings ----
+async function saveSettingsUI() {
+  const updates = {
+    language: document.getElementById("setLang").value,
+    theme: document.getElementById("setTheme").value,
+    data_dir: document.getElementById("setDataDir").value.trim(),
+    default_port: parseInt(document.getElementById("setPort").value || "8765", 10),
+  };
+  const res = await apiCall("update_settings", updates);
+  if (res) {
+    state.lang = res.language;
+    state.theme = res.theme;
+    document.documentElement.setAttribute("data-theme", state.theme);
+    applyTranslations();
+    toast("Settings saved.");
+  }
+}
+
+window.addEventListener("pywebviewready", initStudio);
+window.addEventListener("DOMContentLoaded", () => {
+  buildNav();
+  applyTranslations();
+  if (window.pywebview && window.pywebview.api) initStudio();
+});
+</script>
+</body>
+</html>
